@@ -1,0 +1,18 @@
+<code_scheme name="Custom Java Formatter">
+    <!-- Configuração do tamanho da indentação -->
+    <option name="INDENT_SIZE" value="4" />
+    <option name="TAB_SIZE" value="4" />
+    <option name="USE_TAB_CHARACTER" value="false" />
+
+    <!-- Limite de comprimento da linha -->
+    <option name="RIGHT_MARGIN" value="120" />
+
+    <!-- Configurações de quebra de linha para chamadas de método -->
+    <codeStyleSettings language="JAVA">
+<!--        <option name="CALL_PARAMETERS_WRAP" value="2" />-->
+        <option name="METHOD_PARAMETERS_WRAP" value="2" />
+<!--        <option name="BINARY_OPERATION_WRAP" value="2" />-->
+<!--        <option name="ASSIGNMENT_WRAP" value="2" />-->
+        <option name="WRAP_LONG_LINES" value="false" />
+    </codeStyleSettings>
+</code_scheme>

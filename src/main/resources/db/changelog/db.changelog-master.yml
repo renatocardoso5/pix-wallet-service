@@ -1,0 +1,261 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 001-wallets
+      author: renato
+      changes:
+        - createTable:
+            tableName: wallets
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: varchar(150)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 002-wallet-balance
+      author: renato
+      changes:
+        - createTable:
+            tableName: wallet_balance
+            columns:
+              - column:
+                  name: wallet_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: balance_cents
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+
+  - changeSet:
+      id: 003-idempotency
+      author: renato
+      changes:
+        - createTable:
+            tableName: idempotency
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: scope
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: key
+                  type: varchar(150)
+              - column:
+                  name: status
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: response_body
+                  type: jsonb
+              - column:
+                  name: created_at
+                  type: timestamp
+              - column:
+                  name: updated_at
+                  type: timestamp
+
+        - addUniqueConstraint:
+            tableName: idempotency
+            constraintName: uq_idempotency
+            columnNames: scope, key
+
+  - changeSet:
+      id: 004-ledger
+      author: renato
+      changes:
+        - createTable:
+            tableName: ledger_entries
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: wallet_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: direction
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: amount_cents
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: operation
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: external_ref
+                  type: varchar(150)
+              - column:
+                  name: occurred_at
+                  type: timestamp
+              - column:
+                  name: created_at
+                  type: timestamp
+
+        - addUniqueConstraint:
+            tableName: ledger_entries
+            constraintName: uq_ledger_external_ref
+            columnNames: external_ref
+
+        - createIndex:
+            tableName: ledger_entries
+            indexName: idx_ledger_wallet
+            columns:
+              - column:
+                  name: wallet_id
+
+  - changeSet:
+      id: 005-pix-keys
+      author: renato
+      changes:
+        - createTable:
+            tableName: pix_keys
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: wallet_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: type
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: key
+                  type: varchar(150)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp
+
+        - addUniqueConstraint:
+            tableName: pix_keys
+            constraintName: uq_pix_key
+            columnNames: type, key
+
+  - changeSet:
+      id: 006-pix-transfers
+      author: renato
+      changes:
+        - createTable:
+            tableName: pix_transfers
+            columns:
+              - column:
+                  name: end_to_end_id
+                  type: varchar(150)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: from_wallet_id
+                  type: uuid
+              - column:
+                  name: to_wallet_id
+                  type: uuid
+              - column:
+                  name: to_pix_key
+                  type: varchar(150)
+              - column:
+                  name: amount_cents
+                  type: bigint
+              - column:
+                  name: status
+                  type: varchar(50)
+              - column:
+                  name: idempotency_key
+                  type: varchar(150)
+              - column:
+                  name: created_at
+                  type: timestamp
+              - column:
+                  name: updated_at
+                  type: timestamp
+
+        - createIndex:
+            tableName: pix_transfers
+            indexName: idx_pix_from_wallet
+            columns:
+              - column:
+                  name: from_wallet_id
+
+        - createIndex:
+            tableName: pix_transfers
+            indexName: idx_pix_to_wallet
+            columns:
+              - column:
+                  name: to_wallet_id
+
+  - changeSet:
+      id: 007-pix-events
+      author: renato
+      changes:
+        - createTable:
+            tableName: pix_events
+            columns:
+              - column:
+                  name: event_id
+                  type: varchar(150)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: end_to_end_id
+                  type: varchar(150)
+              - column:
+                  name: event_type
+                  type: varchar(50)
+              - column:
+                  name: occurred_at
+                  type: timestamp
+              - column:
+                  name: received_at
+                  type: timestamp
+              - column:
+                  name: applied
+                  type: boolean
